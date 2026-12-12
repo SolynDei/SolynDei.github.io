@@ -1040,8 +1040,10 @@ window.addEventListener("DOMContentLoaded", () => window.ReworkApp.init());
         track.classList.remove("is-hidden-fit");
         const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
         const y = ratio * Math.max(0, trackH - thumbH);
-        thumb.style.height = `${thumbH.toFixed(1)}px`;
-        thumb.style.transform = `translateY(${y.toFixed(1)}px)`;
+        const nextH = `${thumbH.toFixed(1)}px`;
+        const nextTf = `translateY(${y.toFixed(1)}px)`;
+        if (thumb.style.height !== nextH) thumb.style.height = nextH;
+        if (thumb.style.transform !== nextTf) thumb.style.transform = nextTf;
     }
 
     function revealTemporarily(ms = 1150) {
@@ -1127,7 +1129,12 @@ window.addEventListener("DOMContentLoaded", () => window.ReworkApp.init());
 
         // Recalcular al cambiar de pestaña o cargar nuevos posts
         if ("MutationObserver" in window) {
-            const mo = new MutationObserver(() => requestAnimationFrame(updateGeometry));
+            let geomRaf = 0;
+            const mo = new MutationObserver((muts) => {
+                if (muts.every((m) => m.target === track || m.target === thumb)) return;
+                if (geomRaf) return;
+                geomRaf = requestAnimationFrame(() => { geomRaf = 0; updateGeometry(); });
+            });
             mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
         }
     }
