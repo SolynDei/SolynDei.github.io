@@ -144,12 +144,14 @@ body.cinema-wide-bars .cinema-bar { height: 15vh; }
     border: 1px solid #e5c158; border-left: 4px solid #e5c158;
     padding: 10px 16px; display: flex; align-items: center; gap: 12px;
     font-family: var(--font-mono); z-index: 950;
-    transform: translateY(140%);
-    transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(100% + 40px));
+    transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.25s ease, visibility 0.25s ease;
     box-shadow: 0 0 25px rgba(0, 0, 0, 0.85);
     pointer-events: none;
 }
-.boss-ach-toast.show { transform: translateY(0); }
+.boss-ach-toast.show { opacity: 1; visibility: visible; transform: translateY(0); }
 
 .player-hud, .boss-hud-floating { transition: opacity 0.8s ease; }
 .player-hud {

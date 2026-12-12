@@ -820,7 +820,7 @@ const BossState = {
         const rPct = Math.floor(this.railgunCharge);
         if (railFill) railFill.style.width = `${rPct}%`;
         const prefix = this.phase === 'S' ? "DISPERSAR [E]" : "RAILGUN [E]";
-        if (railLabel) railLabel.textContent = rPct >= 100 ? `${prefix} ¡LISTO!` : `${prefix}${rPct}%`;
+        if (railLabel) railLabel.textContent = rPct >= 100 ? `${prefix} ¡LISTO!` : `${prefix} ${rPct}%`;
         if (railBox) railBox.classList.toggle('ready', rPct >= 100);
         if (mobRailBtn) mobRailBtn.classList.toggle('ready', rPct >= 100);
         if (mobRailState) mobRailState.textContent = rPct >= 100 ? "¡LIBERAR!" : `${rPct}%`;
@@ -1397,6 +1397,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (window.parent === window) {
         setTimeout(initBossEncounterSequence, 500);
     }
+});
+
+window.addEventListener('pagehide', () => {
+    if (typeof AudioManager !== 'undefined') AudioManager.stopBgm();
 });
 
 function checkAndShowMobileWarning(onProceed) {

@@ -19,9 +19,9 @@ window.ReactBitsFX = {
     },
 
     start() {
-        if (this.rafId || document.body.classList.contains("perf-lite") || window.innerWidth < 960) return;
+        if (!this.canvas || !this.ctx || this.rafId || document.body.classList.contains("perf-lite") || window.innerWidth < 960) return;
         const loop = () => {
-            if (document.body.classList.contains("perf-lite") || window.innerWidth < 960) { this.stop(); return; }
+            if (!this.ctx || document.body.classList.contains("perf-lite") || window.innerWidth < 960) { this.stop(); return; }
             this.drawSquares();
             this.rafId = requestAnimationFrame(loop);
         };
@@ -35,6 +35,7 @@ window.ReactBitsFX = {
 
     drawSquares() {
         const ctx = this.ctx;
+        if (!ctx || !this.canvas) return;
         ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         if (this.mouse.x < 0) return;
         const size = 42;

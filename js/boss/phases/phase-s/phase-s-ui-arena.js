@@ -440,9 +440,9 @@ const PhaseSUIArena = {
                 const pDoc = window.parent.document;
                 const msg = this.FOURTH_WALL_THOUGHTS[Math.floor(songTime / 4) % this.FOURTH_WALL_THOUGHTS.length];
                 pDoc.title = msg;
-                const clockEl = pDoc.getElementById('utc-clock');
+                const clockEl = pDoc.getElementById('hud-clock-time') || pDoc.getElementById('utc-clock');
                 if (clockEl) {
-                    clockEl.textContent = `LATIDO COMPARTIDO // T+${songTime.toFixed(1)}s`;
+                    clockEl.textContent = `LATIDO // ${songTime.toFixed(1)}s`;
                 }
             }
         } catch (e) {}

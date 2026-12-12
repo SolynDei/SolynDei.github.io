@@ -6,7 +6,7 @@
     "mood": "Un support que le gusta ser DPS (peak 11:00 PM)",
     "avatar": "img/uploads/20261122_203138_descarga_-_2026-11-20T141756.844.jpg",
     "banner": "",
-    "bio": "Búnker virtual donde puedes entrar a ver, escuchar música y curiosear sin romper nada. Ángeles, estética táctica y Adoru 42.",
+    "bio": "Mi rinconcito en internet para guardar música, clips y proyectos sin algoritmos. ✨ Si pasas por aquí, prueba mi nuevo juego PRISM TAPE (de Lampyris Games, mi estudio personal) :3",
     "siteUrl": "https://solyndei.github.io/",
     "discordId": "409107659153735680",
     "discordHandle": "tachydeuwi",
@@ -58,6 +58,7 @@
     "showSocials": true,
     "showLatestPostsOnProfile": true,
     "showFeaturedBoss": true,
+    "showFeaturedPrismTape": true,
     "showStamps": true,
     "sidebarOrder": [
       "identity",
@@ -67,6 +68,7 @@
       "featuredBoss"
     ],
     "profileOrder": [
+      "featuredPrismTape",
       "blurbs",
       "steamCard",
       "music",
@@ -690,7 +692,24 @@
   "samplePosts": [],
   "arcade": [
     {
-      "status": "SEALED MEMORY",
+      "id": "prism-tape",
+      "title": "PRISM TAPE",
+      "status": "NUEVO // JUGABLE",
+      "type": "external_game",
+      "url": "https://solyndei.github.io/prism-tape/",
+      "src": "https://solyndei.github.io/prism-tape/",
+      "thumb": "prism-svg",
+      "description": "Mi nuevo juego hecho bajo Lampyris Games. Un autobattler estilo Balatro con cintas VHS, fusiones entre sets y jefes 3D. Gratis directo en tu navegador (mejor en pantalla completa 1:1).",
+      "tags": [
+        "WebGPU + WebGL2",
+        "Jefes 3D",
+        "49 Cartas",
+        "Fusiones Híbridas",
+        "Gratis en navegador"
+      ]
+    },
+    {
+      "status": "JUGABLE",
       "id": "saphyniel-bossfight",
       "thumb": "img/boss/core.png",
       "title": "SAPHYNIEL // ENCOUNTER",
@@ -700,46 +719,34 @@
         "NARRATIVE",
         "PC / MÓVIL"
       ],
-      "description": "Memoria sellada del códice. Combate bullet-heaven de 3 fases con cinemáticas y ruta secreta Fase [S].",
+      "description": "Pelea bullet-heaven de 3 fases con música sincronizada, Railgun y una ruta secreta.",
       "type": "bossfight"
     },
     {
-      "description": "Pizarrón pixel-art comunitario: dibuja tu firma o pixel-art y estámpalo en el muro. Cada firma tiene su propio espacio y el muro crece con cada visitante.",
+      "description": "Pizarrón pixel-art comunitario: dibuja tu firma o pixel-art y déjala en el muro junto con las de otros visitantes.",
       "tags": [
         "PIXEL ART",
         "GUESTBOOK",
         "LIVE"
       ],
-      "status": "LIVE PIXEL WALL",
+      "status": "EN VIVO",
       "id": "signature-wall",
       "type": "signature_wall",
       "title": "PIZARRÓN // MURO DE FIRMAS",
-      "thumb": "img/icons/icon.png"
+      "thumb": "board-svg"
     },
     {
-      "description": "Consola interactiva para probar comandos y códigos ocultos repartidos por el archivo.",
+      "description": "Consola interactiva para probar comandos y secretos escondidos por la página.",
       "tags": [
         "PUZZLE",
         "ARG",
         "COMANDOS"
       ],
-      "status": "ACTIVE",
+      "status": "ACTIVO",
       "id": "arg-terminal",
       "type": "terminal",
       "title": "PLAYGROUND // TERMINAL",
       "thumb": "img/icons/eye.png"
-    },
-    {
-      "description": "Frecuencia sellada. Próximamente nuevos acertijos y experimentos interactivos.",
-      "tags": [
-        "ENCRYPTED",
-        "MYSTERY"
-      ],
-      "status": "LOCKED",
-      "id": "future-puzzle-slot",
-      "type": "placeholder",
-      "title": "ARCHIVO_03 // SEÑAL ENCRIPTADA",
-      "thumb": "img/icons/icon.png"
     }
   ]
 }

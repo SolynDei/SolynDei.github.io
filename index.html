@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/rework.css?v=20261124d">
+    <link rel="stylesheet" href="css/rework.css?v=20261212a">
 </head>
 <body class="perf-full is-locked">
     <canvas id="fx-grid-canvas" aria-hidden="true"></canvas>
@@ -183,8 +183,59 @@
         </div>
     </div>
 
+    <!-- LOGROS DESBLOQUEADOS (SIN MOSTRAR TOTAL) -->
+    <div id="achievements-modal" class="steam-nb-modal" aria-hidden="true">
+        <div class="steam-nb-window ach-nb-window">
+            <div class="steam-nb-topbar">
+                <span>◈ LOGROS DESBLOQUEADOS</span>
+                <div class="steam-nb-top-actions">
+                    <span id="ach-unlocked-count" style="font-size:0.64rem;">0 DESBLOQUEADOS</span>
+                    <button type="button" class="tac-btn-xs danger" id="achievements-close">[ ✕ CERRAR ]</button>
+                </div>
+            </div>
+            <div class="hazard-strip"></div>
+            <div class="ach-nb-scroll" id="achievements-grid">
+                <div class="dc-idle-msg">&gt; TODAVÍA NO HAS DESBLOQUEADO NINGUNO_</div>
+            </div>
+        </div>
+    </div>
+
     <!-- BOTÓN DISCRETO SUBIR ARRIBA -->
     <button type="button" id="btn-back-to-top" class="back-to-top-btn" aria-label="Subir arriba" title="Subir arriba">↑ TOP</button>
+
+    <!-- AVISO INICIAL PRISM TAPE (ESTILO CASETE VHS PRISMÁTICO) -->
+    <aside id="prism-intro-notice" class="prism-vhs-notice" aria-hidden="true" role="dialog" aria-label="Nuevo juego: PRISM TAPE">
+        <div class="prism-vhs-top">
+            <span class="prism-vhs-badge">LAMPYRIS GAMES // NUEVO JUEGO</span>
+            <button type="button" class="prism-vhs-x" id="prism-notice-close" aria-label="Cerrar aviso">✕</button>
+        </div>
+        <div class="prism-vhs-body">
+            <div class="prism-vhs-icon" aria-hidden="true">
+                <svg viewBox="0 0 64 44" width="54" height="38">
+                    <rect x="2" y="2" width="60" height="40" rx="3" fill="#0d0e15" stroke="url(#prismGradNotice)" stroke-width="2.5"/>
+                    <circle cx="20" cy="22" r="7" fill="none" stroke="#00e5ff" stroke-width="2"/>
+                    <circle cx="44" cy="22" r="7" fill="none" stroke="#ff3cac" stroke-width="2"/>
+                    <rect x="26" y="17" width="12" height="10" fill="#171925" stroke="#b84dff" stroke-width="1.2"/>
+                    <defs>
+                        <linearGradient id="prismGradNotice" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#00e5ff"/>
+                            <stop offset="50%" stop-color="#b84dff"/>
+                            <stop offset="100%" stop-color="#ff3cac"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <div class="prism-vhs-copy">
+                <div class="prism-vhs-title">PRISM TAPE ya está disponible</div>
+                <p>Acabo de lanzar mi juego nuevo: un autobattler de cintas VHS y jefes 3D en la vibra de Balatro. Se juega gratis directo en el navegador (tip: ábrelo en pantalla completa 1:1).</p>
+            </div>
+        </div>
+        <div class="prism-vhs-actions">
+            <a href="https://solyndei.github.io/prism-tape/" target="_blank" rel="noopener" class="prism-cta-btn" id="prism-notice-play">Probar Prism Tape ↗</a>
+            <button type="button" class="tac-btn-xs" id="prism-notice-arcade">Ver en Arcade</button>
+            <button type="button" class="tac-btn-xs prism-dismiss-day" id="prism-notice-dismiss">No mostrar hoy</button>
+        </div>
+    </aside>
 
     <div id="sys-toast" class="sys-toast" role="status" aria-live="polite"></div>
 
@@ -200,6 +251,7 @@
                 <span class="splash-text" id="splash-quote-text">Loading archive...</span>
             </button>
             <div class="hud-controls">
+                <button type="button" class="tac-btn-xs" id="btn-achievements" title="Logros desbloqueados">◈ LOGROS</button>
                 <button type="button" class="tac-btn-xs" id="btn-perf-toggle">PERF: FULL</button>
                 <button type="button" class="tac-btn-xs" id="btn-theme-invert">◐ INVERT</button>
             </div>
@@ -302,6 +354,50 @@
             <!-- PC_NAV_END -->
             <!-- 01: PERFIL -->
             <div id="view-profile" class="stage-view active">
+                <section class="tac-window rb-spotlight build-item prism-featured-window" data-module="featuredPrismTape">
+                    <div class="tac-window-header">
+                        <span>PRISM TAPE // LAMPYRIS GAMES</span>
+                        <span>NUEVO JUEGO</span>
+                    </div>
+                    <div class="prism-accent-strip"></div>
+                    <div class="featured-game-inner">
+                        <div class="featured-game-thumb prism-thumb-box rb-tilt">
+                            <svg viewBox="0 0 96 96" width="84" height="84" aria-label="Prism Tape">
+                                <defs>
+                                    <linearGradient id="prismBeamGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#00e5ff"/>
+                                        <stop offset="50%" stop-color="#b84dff"/>
+                                        <stop offset="100%" stop-color="#ff3cac"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect x="6" y="6" width="84" height="84" fill="#090a10" stroke="url(#prismBeamGrad)" stroke-width="2.5"/>
+                                <line x1="8" y1="74" x2="88" y2="22" stroke="url(#prismBeamGrad)" stroke-width="5" opacity="0.45"/>
+                                <polygon points="48,16 74,56 48,78 22,56" fill="rgba(0,229,255,0.12)" stroke="#e6faff" stroke-width="2"/>
+                                <polygon points="48,16 62,56 48,78" fill="rgba(255,60,172,0.18)"/>
+                                <rect x="24" y="62" width="48" height="22" rx="2" fill="#10121c" stroke="#00e5ff" stroke-width="1.5"/>
+                                <circle cx="36" cy="73" r="4.5" fill="none" stroke="#00e5ff" stroke-width="1.5"/>
+                                <circle cx="60" cy="73" r="4.5" fill="none" stroke="#ff3cac" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+                        <div class="featured-game-info">
+                            <h2>PRISM TAPE</h2>
+                            <p>Mi juego nuevo bajo Lampyris Games: arma tu deck con 6 cintas VHS, mezcla sets con fusiones híbridas y rompe jefes 3D. Gratis directo en tu navegador (recomiendo jugarlo en pantalla completa 1:1).</p>
+                            <div class="post-tags-row" style="margin-bottom:12px;">
+                                <span class="post-tag">WebGPU + WebGL2</span>
+                                <span class="post-tag">Jefes 3D</span>
+                                <span class="post-tag">49 Cartas</span>
+                                <span class="post-tag">Fusiones Híbridas</span>
+                                <span class="post-tag">Gratis en navegador</span>
+                            </div>
+                            <div class="featured-game-actions">
+                                <a href="https://solyndei.github.io/prism-tape/" target="_blank" rel="noopener" class="tac-btn primary rb-magnet" id="btn-play-prism-profile">Probar Prism Tape ↗</a>
+                                <button type="button" class="tac-btn" id="btn-preview-prism-profile">Abrir aquí</button>
+                                <button type="button" class="tac-btn" data-jump-view="view-arcade">Ir a Arcade</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <section class="tac-window rb-spotlight build-item" data-module="latestPosts">
                     <div class="tac-window-header">
                         <span class="rb-decrypt" data-text="LATEST BLOG ENTRIES // REGISTROS">LATEST BLOG ENTRIES // REGISTROS</span>
@@ -340,7 +436,7 @@
                         </div>
                         <div class="featured-game-info">
                             <h2 class="rb-decrypt" data-text="SAPHYNIEL // ENCOUNTER">SAPHYNIEL // ENCOUNTER</h2>
-                            <p>Encuentro interactivo multi-fase con cinemáticas, escudo, Railgun y final secreto Fase [S].</p>
+                            <p>Una pelea bullet-heaven de 3 fases que armé con música sincronizada, escudo, Railgun y una ruta secreta.</p>
                             <div class="featured-game-actions">
                                 <button type="button" class="tac-btn primary rb-magnet" id="quick-launch-boss">ABRIR MEMORIA ▶</button>
                                 <button type="button" class="tac-btn" data-jump-view="view-arcade">IR A ARCADE</button>
@@ -450,7 +546,7 @@
                         <span id="secrets-progress-badge">SECRETS: 0/3</span>
                     </div>
                     <div class="hazard-strip"></div>
-                    <p class="arcade-intro">Zona de juegos, terminal de comandos secretos y próximos puzzles interactivos.</p>
+                    <p class="arcade-intro">Mis juegos, el pizarrón de firmas para visitantes y secretos escondidos por la página.</p>
                     <!-- CMD_DOCK_START -->
                     <div class="arcade-cmd-dock">
                         <div class="arcade-cmd-info">
@@ -487,12 +583,12 @@
         <button type="button" class="mob-nav-btn" data-view="view-media"><span class="inline-icon" data-icon="media"></span><span>MEDIA</span></button>
     </nav>
 
-    <script src="js/modules/icons.js?v=20261123b"></script>
-    <script src="js/modules/reactbits-fx.js?v=20261123b"></script>
-    <script src="js/modules/blog-feed.js?v=20261123b"></script>
-    <script src="js/rework-app.js?v=20261123b"></script>
-    <script src="js/modules/about-and-board.js?v=20261123b"></script>
-    <script src="js/modules/ui-polish.js?v=20261124c"></script>
-    <script src="js/modules/nb-video-player.js?v=20261124d"></script>
+    <script src="js/modules/icons.js?v=20261212a"></script>
+    <script src="js/modules/reactbits-fx.js?v=20261212a"></script>
+    <script src="js/modules/blog-feed.js?v=20261212a"></script>
+    <script src="js/rework-app.js?v=20261212a"></script>
+    <script src="js/modules/about-and-board.js?v=20261212a"></script>
+    <script src="js/modules/ui-polish.js?v=20261212a"></script>
+    <script src="js/modules/nb-video-player.js?v=20261212a"></script>
 </body>
 </html>

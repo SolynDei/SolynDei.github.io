@@ -210,8 +210,8 @@
         slot.dataset.url = embedUrl;
         slot.innerHTML = `
             <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-dim);margin:6px 0;">PLAYLIST DE MADRUGADA // EN VIVO DESDE SPOTIFY</div>
-            <div class="nb-media-frame is-embed-spotify" style="min-height:152px;">
-                <iframe src="${embedUrl}" height="152" style="height:152px;min-height:152px;" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <div class="nb-media-frame is-embed-spotify" style="height:152px;min-height:152px;">
+                <iframe src="${embedUrl}" height="152" loading="lazy" style="width:100%;height:152px;min-height:152px;max-width:100%;" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>`;
     }
 
@@ -415,6 +415,7 @@
         clearPad(false);
         App.beep(880, 0.08, "sine", 0.04);
         App.toast(savedRemote ? "FIRMA ESTAMPADA EN EL PIZARRÓN ✓" : "FIRMA GUARDADA LOCALMENTE");
+        App.unlockAchievement?.("pixel_signer");
         await loadSignatures();
     }
 

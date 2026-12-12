@@ -4,6 +4,24 @@ window.ReworkApp = {
     isPreviewMode: new URLSearchParams(window.location.search).get("preview") === "1",
     studioEditEnabled: false,
     justDraggedUntil: 0,
+    _entryCooldownActive: false,
+
+    ACHIEVEMENT_CATALOG: {
+        perseverance: { icon: "◆", title: "PERSEVERANCIA", desc: "Volviste a intentarlo frente a Saphyniel." },
+        fragile_faith: { icon: "✦", title: "FE QUEBRANTADA", desc: "Tu escudo aguantó hasta quedar al límite." },
+        silent_canon: { icon: "♪", title: "CANON SILENCIOSO", desc: "Superaste un patrón intenso sin usar el escudo." },
+        golden_covenant: { icon: "★", title: "PACTO DORADO", desc: "Limpiaste todos los proyectiles del momento dorado." },
+        curtain_call_e: { icon: "▤", title: "CRÉDITOS EN VIVO", desc: "Aguantaste los ataques de la fase de créditos." },
+        stage_critic: { icon: "⚡", title: "CRÍTICO DE ESCENARIO", desc: "Derribaste letras clave durante los créditos." },
+        lunar_sanctuary_s: { icon: "☾", title: "SANTUARIO LUNAR", desc: "Alcanzaste el final oculto de la Fase S." },
+        boss_slayer: { icon: "❖", title: "MEMORIA DESSELLADA", desc: "Completaste un encuentro contra Saphyniel." },
+        prism_tape_explorer: { icon: "◈", title: "CINTA PRISMÁTICA", desc: "Abriste Prism Tape para darle una oportunidad." },
+        pixel_signer: { icon: "✎", title: "FIRMA EN EL MURO", desc: "Dejaste tu dibujo en el pizarrón comunitario." },
+        red_channel_eye: { icon: "◉", title: "ESPECTRO ROJO", desc: "Usaste el analizador RED SCAN en el inspector de media." },
+        crimson_protocol: { icon: "▲", title: "TOQUE INSISTENTE", desc: "Activaste el modo carmesí tocando el avatar o la consola." },
+        codex_echo: { icon: "✧", title: "ECO DEL CÓDICE", desc: "Encontraste la frase clave en la terminal." },
+        lunar_trace: { icon: "☽", title: "TRAZA LUNAR", desc: "Sintonizaste la frecuencia de la Fase S en consola." }
+    },
 
     async init() {
         document.body.setAttribute("data-active-view", "view-profile");
@@ -15,6 +33,7 @@ window.ReworkApp = {
         this.applyConfigToDOM(this.cfg);
         this.initEntryGate();
         window.ReactBitsFX.init();
+        if (!this.isLite && this.cfg?.effects?.squaresGrid !== false) window.ReactBitsFX.start();
 
         if (this.isPreviewMode) {
             this.bindStudioDirectEdit();
@@ -34,6 +53,12 @@ window.ReworkApp = {
             }
             if (e.data.type === "STUDIO_SWITCH_VIEW" && e.data.view) {
                 this.switchView(e.data.view);
+            }
+            if (e.data.type === "UNLOCK_ACHIEVEMENT" && e.data.id) {
+                this.unlockAchievement(e.data.id, true);
+            }
+            if (e.data.type === "BOSS_DEFEATED") {
+                this.unlockAchievement("boss_slayer", true);
             }
             if (e.data.type === "BOSS_DEFEATED" || e.data.type === "BOSS_SURRENDERED") {
                 this.closeGameStage();
@@ -257,7 +282,12 @@ window.ReworkApp = {
 
     initEntryGate() {
         const gate = document.getElementById("entry-gate");
-        if (!gate || this.cfg?.layout?.showIntroLogin === false || this.isPreviewMode || this.isLite) {
+        const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+        let lastSeen = 0;
+        try { lastSeen = Number(localStorage.getItem("solyn_entry_seen_at") || 0); } catch {}
+        const onCooldown = lastSeen > 0 && (Date.now() - lastSeen) < COOLDOWN_MS;
+        this._entryCooldownActive = onCooldown;
+        if (!gate || this.cfg?.layout?.showIntroLogin === false || this.isPreviewMode || this.isLite || onCooldown) {
             this.finishEntry(true); return;
         }
         document.getElementById("gate-skip-btn")?.addEventListener("click", () => this.finishEntry(true));
@@ -295,13 +325,50 @@ window.ReworkApp = {
     },
 
     finishEntry(instant = false) {
-        document.getElementById("entry-gate")?.classList.add("hidden");
+        const gate = document.getElementById("entry-gate");
+        gate?.classList.add("is-finishing", "hidden");
         document.body.classList.remove("is-locked");
+        if (!this.isPreviewMode && !this._entryCooldownActive && this.cfg?.layout?.showIntroLogin !== false) {
+            try { localStorage.setItem("solyn_entry_seen_at", String(Date.now())); } catch {}
+        }
         const items = document.querySelectorAll(".build-item");
-        if (instant || this.isLite) { document.body.classList.remove("constructing"); items.forEach((el) => el.classList.add("built")); return; }
+        if (instant || this.isLite) {
+            document.body.classList.remove("constructing");
+            items.forEach((el) => el.classList.add("built"));
+            setTimeout(() => this.maybeShowPrismNotice(), 360);
+            return;
+        }
         document.body.classList.add("constructing");
         items.forEach((el, idx) => setTimeout(() => { el.classList.add("built"); if (idx < 6) this.beep(320 + idx * 55, 0.025, "triangle", 0.02); }, 50 + idx * 80));
-        setTimeout(() => { document.body.classList.remove("constructing"); window.ReactBitsFX.runDecryptAll(document.getElementById("view-profile")); }, 120 + items.length * 80);
+        setTimeout(() => {
+            document.body.classList.remove("constructing");
+            window.ReactBitsFX.runDecryptAll(document.getElementById("view-profile"));
+            this.maybeShowPrismNotice();
+        }, 120 + items.length * 80);
+    },
+
+    maybeShowPrismNotice() {
+        if (this.isPreviewMode) return;
+        const notice = document.getElementById("prism-intro-notice");
+        if (!notice) return;
+        const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+        let dismissedAt = 0;
+        try { dismissedAt = Number(localStorage.getItem("solyn_prism_notice_dismissed_at") || 0); } catch {}
+        if (dismissedAt > 0 && (Date.now() - dismissedAt) < COOLDOWN_MS) return;
+        notice.classList.add("active");
+        notice.setAttribute("aria-hidden", "false");
+    },
+
+    hidePrismNotice(dismissForToday = false) {
+        const notice = document.getElementById("prism-intro-notice");
+        if (notice) {
+            notice.classList.remove("active");
+            notice.setAttribute("aria-hidden", "true");
+        }
+        if (dismissForToday) {
+            try { localStorage.setItem("solyn_prism_notice_dismissed_at", String(Date.now())); } catch {}
+            this.toast("AVISO DE PRISM TAPE OCULTADO POR HOY");
+        }
     },
 
     renderButtonIcon(s) {
@@ -382,8 +449,9 @@ window.ReworkApp = {
 
         const visMap = {
             discord: l.showDiscordWidget !== false, music: l.showMusicPlayer !== false,
-            socials: l.showSocials !== false, latestPosts: l.showLatestPostsOnProfile !== false,
-            steamCard: l.showSteamCard !== false, featuredBoss: l.showFeaturedBoss !== false, stamps: l.showStamps !== false
+            socials: l.showSocials !== false, featuredPrismTape: l.showFeaturedPrismTape !== false,
+            latestPosts: l.showLatestPostsOnProfile !== false, steamCard: l.showSteamCard !== false,
+            featuredBoss: l.showFeaturedBoss !== false, stamps: l.showStamps !== false
         };
         Object.entries(visMap).forEach(([k, v]) => { const el = document.querySelector(`[data-module="${k}"]`); if (el) el.style.display = v ? "" : "none"; });
 
@@ -506,14 +574,41 @@ window.ReworkApp = {
         }
     },
 
+    renderArcadeThumb(g) {
+        if (g.thumb === "prism-svg") {
+            return `<div class="arcade-thumb prism-thumb-box"><svg viewBox="0 0 120 90" width="108" height="80" aria-label="Prism Tape"><defs><linearGradient id="arcadePrismGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00e5ff"/><stop offset="50%" stop-color="#b84dff"/><stop offset="100%" stop-color="#ff3cac"/></linearGradient></defs><rect x="6" y="6" width="108" height="78" fill="#090a10" stroke="url(#arcadePrismGrad)" stroke-width="2.5"/><line x1="10" y1="74" x2="110" y2="18" stroke="url(#arcadePrismGrad)" stroke-width="6" opacity="0.45"/><polygon points="60,14 88,52 60,72 32,52" fill="rgba(0,229,255,0.14)" stroke="#e6faff" stroke-width="2"/><polygon points="60,14 75,52 60,72" fill="rgba(255,60,172,0.22)"/><rect x="32" y="56" width="56" height="22" rx="2" fill="#10121c" stroke="#00e5ff" stroke-width="1.5"/><circle cx="46" cy="67" r="4.5" fill="none" stroke="#00e5ff" stroke-width="1.5"/><circle cx="74" cy="67" r="4.5" fill="none" stroke="#ff3cac" stroke-width="1.5"/></svg></div>`;
+        }
+        if (g.thumb === "board-svg") {
+            return `<div class="arcade-thumb"><svg viewBox="0 0 120 90" width="108" height="80" aria-label="Pizarrón pixel-art"><rect x="6" y="6" width="108" height="78" fill="#0d0d11" stroke="currentColor" stroke-width="2.5"/><rect x="16" y="16" width="88" height="58" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="26" y="26" width="12" height="12" fill="#00e5ff"/><rect x="42" y="26" width="12" height="12" fill="#ff3cac"/><rect x="58" y="26" width="12" height="12" fill="#ffd966"/><rect x="74" y="26" width="12" height="12" fill="#f4f4f0"/><rect x="26" y="44" width="28" height="10" fill="#f4f4f0"/><rect x="60" y="44" width="26" height="10" fill="#00e5ff"/></svg></div>`;
+        }
+        return `<div class="arcade-thumb"><img src="${this.esc(g.thumb || 'img/icons/icon.png')}" alt="${this.esc(g.title)}" onerror="this.src='img/icons/icon.png'"></div>`;
+    },
+
     renderArcade(games) {
         const grid = document.getElementById("arcade-grid"); if (!grid) return;
         grid.innerHTML = "";
         games.forEach((g) => {
-            const card = document.createElement("article"); card.className = "tac-window rb-spotlight";
-            const playable = g.type === "bossfight" || g.type === "iframe" || g.type === "terminal";
-            card.innerHTML = `<div class="tac-window-header"><span>${this.esc(g.id.toUpperCase())}</span><span>${this.esc(g.status || "")}</span></div><div class="arcade-card-body"><div class="arcade-thumb"><img src="${this.esc(g.thumb || 'img/icons/icon.png')}" alt="${this.esc(g.title)}" onerror="this.src='img/icons/icon.png'"></div><h3 class="arcade-title">${this.esc(g.title)}</h3><p class="arcade-desc">${this.esc(g.description || "")}</p><div class="post-tags-row">${(g.tags || []).map((t) => `<span class="post-tag">${this.esc(t)}</span>`).join("")}</div><button type="button" class="tac-btn ${playable ? "primary" : ""}" ${playable ? "" : "disabled"}>${g.type === "terminal" ? "ABRIR TERMINAL &gt;_" : (playable ? "EJECUTAR ▶" : "PRÓXIMAMENTE")}</button></div>`;
-            if (playable) card.querySelector("button").onclick = () => { if (g.type === "terminal") this.openArgTerminal(); else if (g.type === "bossfight") this.openBossIntro(g); else this.launchGameStage(g); };
+            const card = document.createElement("article");
+            card.className = `tac-window rb-spotlight${g.id === "prism-tape" ? " prism-featured-window" : ""}`;
+            const isExternal = g.type === "external_game";
+            const playable = isExternal || g.type === "bossfight" || g.type === "iframe" || g.type === "terminal";
+            const actionsHtml = isExternal
+                ? `<div class="arcade-actions-row"><a href="${this.esc(g.src)}" target="_blank" rel="noopener" class="tac-btn primary" data-prism-ext="1">JUGAR EN 1:1 ↗</a><button type="button" class="tac-btn" data-prism-inline="1">ABRIR AQUÍ</button></div>`
+                : `<button type="button" class="tac-btn ${playable ? "primary" : ""}" ${playable ? "" : "disabled"}>${g.type === "terminal" ? "ABRIR TERMINAL &gt;_" : (playable ? "EJECUTAR ▶" : "PRÓXIMAMENTE")}</button>`;
+            card.innerHTML = `<div class="tac-window-header"><span>${this.esc(g.id.toUpperCase())}</span><span>${this.esc(g.status || "")}</span></div>${g.id === "prism-tape" ? '<div class="prism-accent-strip"></div>' : ''}<div class="arcade-card-body">${this.renderArcadeThumb(g)}<h3 class="arcade-title">${this.esc(g.title)}</h3><p class="arcade-desc">${this.esc(g.description || "")}</p><div class="post-tags-row">${(g.tags || []).map((t) => `<span class="post-tag">${this.esc(t)}</span>`).join("")}</div>${actionsHtml}</div>`;
+            if (isExternal) {
+                card.querySelector("[data-prism-ext]")?.addEventListener("click", () => this.unlockAchievement("prism_tape_explorer"));
+                card.querySelector("[data-prism-inline]")?.addEventListener("click", () => {
+                    this.unlockAchievement("prism_tape_explorer");
+                    this.launchGameStage(g);
+                });
+            } else if (playable) {
+                card.querySelector("button").onclick = () => {
+                    if (g.type === "terminal") this.openArgTerminal();
+                    else if (g.type === "bossfight") this.openBossIntro(g);
+                    else this.launchGameStage(g);
+                };
+            }
             grid.appendChild(card);
         });
     },
@@ -522,22 +617,32 @@ window.ReworkApp = {
         this.pendingBossGame = game;
         document.body.classList.add("easter-alert");
         this.beep(140, 0.22, "sawtooth", 0.04);
-        document.getElementById("boss-intro-modal")?.classList.add("active");
+        const modal = document.getElementById("boss-intro-modal");
+        if (modal) {
+            modal.classList.add("active");
+            modal.setAttribute("aria-hidden", "false");
+        }
     },
 
     launchGameStage(game) {
-        document.getElementById("boss-intro-modal")?.classList.remove("active");
+        const bossModal = document.getElementById("boss-intro-modal");
+        bossModal?.classList.remove("active");
+        bossModal?.setAttribute("aria-hidden", "true");
         document.body.classList.remove("easter-alert");
         const overlay = document.getElementById("game-stage-overlay"), frame = document.getElementById("game-stage-frame");
         document.getElementById("bg-audio-el")?.pause(); window.ReactBitsFX.stop();
         document.getElementById("game-stage-title").textContent = `ARCADE // ${game.title}`;
-        overlay.classList.add("active"); document.body.style.overflow = "hidden";
+        overlay.classList.add("active");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
         frame.onload = () => { if (game.type === "bossfight" && frame.contentWindow) frame.contentWindow.postMessage({ type: "START_BOSS" }, "*"); frame.focus(); };
         frame.src = game.src;
     },
 
     closeGameStage() {
-        document.getElementById("game-stage-overlay")?.classList.remove("active");
+        const overlay = document.getElementById("game-stage-overlay");
+        overlay?.classList.remove("active");
+        overlay?.setAttribute("aria-hidden", "true");
         const frame = document.getElementById("game-stage-frame"); if (frame) frame.src = "about:blank";
         document.body.style.overflow = "";
         if (!this.isLite && this.cfg?.effects?.squaresGrid !== false) window.ReactBitsFX.start();
@@ -545,7 +650,75 @@ window.ReworkApp = {
 
     openArgTerminal() {
         const m = document.getElementById("arg-terminal-modal");
-        if (m) { m.classList.add("active"); document.getElementById("arg-input")?.focus(); }
+        if (m) {
+            m.classList.add("active");
+            m.setAttribute("aria-hidden", "false");
+            document.getElementById("arg-input")?.focus();
+        }
+    },
+
+    closeArgTerminal() {
+        const m = document.getElementById("arg-terminal-modal");
+        if (m) {
+            m.classList.remove("active");
+            m.setAttribute("aria-hidden", "true");
+        }
+    },
+
+    getUnlockedAchievements() {
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem("saphyniel_codex_achievements_v1") || "[]"); } catch {}
+        return Array.from(new Set(Array.isArray(list) ? list.filter((x) => typeof x === "string" && x) : []));
+    },
+
+    unlockAchievement(id, silent = false) {
+        if (!id) return;
+        const list = this.getUnlockedAchievements();
+        if (!list.includes(id)) {
+            list.push(id);
+            try { localStorage.setItem("saphyniel_codex_achievements_v1", JSON.stringify(list)); } catch {}
+            const meta = this.ACHIEVEMENT_CATALOG[id] || { title: id.toUpperCase().replace(/_/g, " ") };
+            if (!silent) this.toast(`LOGRO DESBLOQUEADO: ${meta.title}`);
+        }
+        const modal = document.getElementById("achievements-modal");
+        if (modal?.classList.contains("active")) this.renderAchievementsModal();
+    },
+
+    renderAchievementsModal() {
+        const unlocked = this.getUnlockedAchievements();
+        const countEl = document.getElementById("ach-unlocked-count");
+        const gridEl = document.getElementById("achievements-grid");
+        if (countEl) countEl.textContent = `${unlocked.length} ${unlocked.length === 1 ? "DESBLOQUEADO" : "DESBLOQUEADOS"}`;
+        if (!gridEl) return;
+        if (!unlocked.length) {
+            gridEl.innerHTML = `<div class="dc-idle-msg" style="grid-column:1/-1;">&gt; TODAVÍA NO HAS DESBLOQUEADO NINGUNO. EXPLORA EL PERFIL, PRUEBA PRISM TAPE O ENTRA AL BOSSFIGHT_</div>`;
+            return;
+        }
+        gridEl.innerHTML = unlocked.map((id) => {
+            const meta = this.ACHIEVEMENT_CATALOG[id] || {
+                icon: "◈",
+                title: id.toUpperCase().replace(/_/g, " "),
+                desc: "Logro desbloqueado en el archivo."
+            };
+            return `<article class="ach-nb-card"><div class="ach-nb-ico" aria-hidden="true">${this.esc(meta.icon)}</div><div><div class="ach-nb-title">${this.esc(meta.title)}</div><div class="ach-nb-desc">${this.esc(meta.desc)}</div></div></article>`;
+        }).join("");
+    },
+
+    openAchievementsModal() {
+        const modal = document.getElementById("achievements-modal");
+        if (!modal) return;
+        this.renderAchievementsModal();
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    },
+
+    closeAchievementsModal() {
+        const modal = document.getElementById("achievements-modal");
+        if (!modal) return;
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
     },
 
     toggleEasterAlert(reason = "PROTOCOLO CARMESÍ") {
@@ -558,6 +731,7 @@ window.ReworkApp = {
     unlockSecret(id) {
         let list = []; try { list = JSON.parse(localStorage.getItem("solyn_arg_secrets") || "[]"); } catch {}
         if (!list.includes(id)) { list.push(id); localStorage.setItem("solyn_arg_secrets", JSON.stringify(list)); }
+        this.unlockAchievement(id);
         this.updateSecretsCounter();
     },
 
@@ -575,7 +749,7 @@ window.ReworkApp = {
         else if (cmd === "CLEAR") log.innerHTML = "";
         else if (cmd === "STATUS") print("&gt; NODO ACTIVO // 3 SECRETOS REGISTRADOS.");
         else if (cmd === "HINTS") print("&gt; 01: Toca el avatar 7 veces. 02: Usa RED SCAN en una foto. 03: Frase de los créditos del jefe.");
-        else if (cmd === "BOSS") { document.getElementById("arg-terminal-modal")?.classList.remove("active"); const b = (this.cfg?.arcade || []).find((g) => g.type === "bossfight"); if (b) this.openBossIntro(b); }
+        else if (cmd === "BOSS") { this.closeArgTerminal(); const b = (this.cfg?.arcade || []).find((g) => g.type === "bossfight"); if (b) this.openBossIntro(b); }
         else if (cmd === "DENIED" || cmd === "RED" || cmd === "ALERT") { this.toggleEasterAlert("OVERRIDE DENIED"); print("&gt; [SECRET #1] PROTOCOLO ALTERNADO."); }
         else if (cmd === "SOLI DEO GLORIA" || cmd === "SAPHYNIEL") { this.unlockSecret("codex_echo"); print("&gt; [SECRET #2] ECO DEL CÓDICE RECONOCIDO."); }
         else if (cmd === "RED SCAN" || cmd === "PHASE S") { this.unlockSecret("lunar_trace"); print("&gt; [SECRET #3] FRECUENCIA LUNAR DESBLOQUEADA."); }
@@ -724,11 +898,49 @@ window.ReworkApp = {
 
         document.getElementById("quick-launch-boss")?.addEventListener("click", () => { const boss = (this.cfg?.arcade || []).find((g) => g.type === "bossfight"); if (boss) this.openBossIntro(boss); });
         document.getElementById("boss-intro-confirm")?.addEventListener("click", () => { if (this.pendingBossGame) this.launchGameStage(this.pendingBossGame); });
-        document.getElementById("boss-intro-cancel")?.addEventListener("click", () => { document.getElementById("boss-intro-modal")?.classList.remove("active"); document.body.classList.remove("easter-alert"); });
+        const closeBossIntro = () => {
+            const bm = document.getElementById("boss-intro-modal");
+            bm?.classList.remove("active");
+            bm?.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("easter-alert");
+        };
+        document.getElementById("boss-intro-cancel")?.addEventListener("click", closeBossIntro);
         document.getElementById("game-stage-close")?.addEventListener("click", () => this.closeGameStage());
 
+        document.getElementById("btn-achievements")?.addEventListener("click", () => this.openAchievementsModal());
+        document.getElementById("achievements-close")?.addEventListener("click", () => this.closeAchievementsModal());
+        const achModal = document.getElementById("achievements-modal");
+        achModal?.addEventListener("click", (e) => { if (e.target === achModal) this.closeAchievementsModal(); });
+
+        document.getElementById("prism-notice-close")?.addEventListener("click", () => this.hidePrismNotice(false));
+        document.getElementById("prism-notice-dismiss")?.addEventListener("click", () => this.hidePrismNotice(true));
+        document.getElementById("prism-notice-play")?.addEventListener("click", () => {
+            this.unlockAchievement("prism_tape_explorer");
+            this.hidePrismNotice(false);
+        });
+        document.getElementById("prism-notice-arcade")?.addEventListener("click", () => {
+            this.hidePrismNotice(false);
+            this.switchView("view-arcade");
+        });
+        document.getElementById("btn-play-prism-profile")?.addEventListener("click", () => this.unlockAchievement("prism_tape_explorer"));
+        document.getElementById("btn-preview-prism-profile")?.addEventListener("click", () => {
+            const prismGame = (this.cfg?.arcade || []).find((g) => g.id === "prism-tape") || {
+                id: "prism-tape",
+                title: "PRISM TAPE",
+                src: "https://solyndei.github.io/prism-tape/",
+                type: "external_game"
+            };
+            this.unlockAchievement("prism_tape_explorer");
+            this.launchGameStage(prismGame);
+        });
+
         const mm = document.getElementById("media-modal");
-        const closeMedia = () => { mm?.classList.remove("active"); document.getElementById("media-modal-content").innerHTML = ""; };
+        const closeMedia = () => {
+            mm?.classList.remove("active");
+            mm?.setAttribute("aria-hidden", "true");
+            const mc = document.getElementById("media-modal-content");
+            if (mc) mc.innerHTML = "";
+        };
         document.getElementById("media-modal-close")?.addEventListener("click", closeMedia);
         mm?.addEventListener("click", (e) => { if (e.target === mm) closeMedia(); });
         document.querySelectorAll("[data-img-filter]").forEach((btn) => btn.addEventListener("click", () => {
@@ -740,13 +952,20 @@ window.ReworkApp = {
 
         const tm = document.getElementById("arg-terminal-modal");
         document.getElementById("btn-open-terminal")?.addEventListener("click", () => this.openArgTerminal());
-        document.getElementById("arg-terminal-close")?.addEventListener("click", () => tm?.classList.remove("active"));
-        tm?.addEventListener("click", (e) => { if (e.target === tm) tm.classList.remove("active"); });
+        document.getElementById("arg-terminal-close")?.addEventListener("click", () => this.closeArgTerminal());
+        tm?.addEventListener("click", (e) => { if (e.target === tm) this.closeArgTerminal(); });
         document.getElementById("arg-form")?.addEventListener("submit", (e) => { e.preventDefault(); const inp = document.getElementById("arg-input"); if (inp.value.trim()) { this.handleArgCommand(inp.value); inp.value = ""; } });
 
         window.addEventListener("keydown", (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); this.openArgTerminal(); }
-            if (e.key === "Escape") { closeMedia(); tm?.classList.remove("active"); }
+            if (e.key === "Escape") {
+                closeMedia();
+                this.closeArgTerminal();
+                closeBossIntro();
+                this.closeAchievementsModal();
+                this.closeSteamProfileModal?.();
+                this.hidePrismNotice(false);
+            }
         });
     },
 
@@ -768,6 +987,7 @@ window.ReworkApp = {
         content.innerHTML = type === "video" ? `<video controls autoplay src="${this.esc(src)}"></video>` : `<img src="${this.esc(src)}" alt="${this.esc(title || "")}">`;
         const meta = document.getElementById("media-modal-meta"); meta.textContent = desc || ""; meta.style.display = desc ? "block" : "none";
         m.classList.add("active");
+        m.setAttribute("aria-hidden", "false");
     },
 
     toast(msg) {
@@ -1046,10 +1266,12 @@ Object.assign(window.ReworkApp, {
                 const hrs = ((g.playtime_forever || 0) / 60).toFixed(1);
                 const hrs2w = g.playtime_2weeks ? `${(g.playtime_2weeks / 60).toFixed(1)} hrs últimas 2 sem` : "En biblioteca";
                 const pct = Math.min(100, Math.max(8, (((g.playtime_forever || 0) / 60) / maxHrs) * 100));
-                const cap = `https://cdn.akamai.steamstatic.com/steam/apps/${g.appid}/header.jpg`;
+                const appId = Number(g.appid) || 0;
+                const cap = `https://cdn.akamai.steamstatic.com/steam/apps/${appId}/header.jpg`;
+                const capFallback = `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/capsule_231x87.jpg`;
                 return `
-                    <a href="https://store.steampowered.com/app/${g.appid}" target="_blank" rel="noopener" class="steam-game-row">
-                        <img class="steam-game-capsule" src="${cap}" alt="${this.esc(g.name)}" loading="lazy" onerror="this.src='img/icons/icon.png'">
+                    <a href="https://store.steampowered.com/app/${appId}" target="_blank" rel="noopener" class="steam-game-row">
+                        <img class="steam-game-capsule" src="${cap}" alt="${this.esc(g.name)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${capFallback}';}else{var d=document.createElement('div');d.className='steam-capsule-fallback';d.textContent='STEAM // ${appId}';this.replaceWith(d);}">
                         <div style="min-width:0;">
                             <div class="steam-game-title">${this.esc(g.name)}</div>
                             <div class="steam-game-meta">${hrs} hrs totales • ${hrs2w}</div>

@@ -178,28 +178,36 @@ window.BlogFeed = {
             );
 
             const ifr = document.createElement("iframe");
-            ifr.src = parsed.embed;
             ifr.referrerPolicy = "strict-origin-when-cross-origin";
             ifr.frameBorder = "0";
             ifr.allowFullscreen = true;
 
             if (parsed.kind === "spotify") {
                 const h = (parsed.spType === "playlist" || parsed.spType === "album" || parsed.spType === "artist") ? 352 : 152;
+                ifr.src = parsed.embed;
+                ifr.loading = "lazy";
                 ifr.style.height = h + "px";
                 ifr.style.minHeight = h + "px";
                 wrap.style.minHeight = h + "px";
                 ifr.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+                ifr.onload = () => wrap.classList.remove("is-loading");
+                setTimeout(() => wrap.classList.remove("is-loading"), 1800);
             } else if (parsed.kind === "tiktok") {
+                // Evitar disparo + abort inmediato antes de que nb-video-player estacione el embed
+                ifr.dataset.nbEmbedSrc = parsed.embed;
+                ifr.src = "about:blank";
                 ifr.style.height = "580px";
                 ifr.style.minHeight = "580px";
                 ifr.scrolling = "no";
-                ifr.allow = "autoplay; encrypted-media; fullscreen";
+                ifr.allow = "accelerometer; autoplay; encrypted-media; fullscreen; gyroscope";
+                wrap.classList.remove("is-loading");
             } else {
+                ifr.dataset.nbEmbedSrc = parsed.embed;
+                ifr.src = "about:blank";
                 ifr.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+                wrap.classList.remove("is-loading");
             }
 
-            ifr.onload = () => wrap.classList.remove("is-loading");
-            setTimeout(() => wrap.classList.remove("is-loading"), 1800);
             wrap.appendChild(ifr);
 
             const labelMap = { youtube: "YOUTUBE", tiktok: "TIKTOK", spotify: "SPOTIFY" };
@@ -212,11 +220,12 @@ window.BlogFeed = {
             vid.src = parsed.src;
             vid.controls = true;
             vid.playsInline = true;
-            vid.preload = "metadata";
+            vid.preload = "none";
             vid.onloadeddata = () => wrap.classList.remove("is-loading");
             vid.onerror = show404;
             if (this.videoObserver) this.videoObserver.observe(vid);
             wrap.appendChild(vid);
+            wrap.classList.remove("is-loading");
         } else {
             const img = document.createElement("img");
             img.src = parsed.src;
