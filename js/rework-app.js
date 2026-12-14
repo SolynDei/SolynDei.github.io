@@ -591,10 +591,13 @@ window.ReworkApp = {
             const card = document.createElement("article");
             card.className = `tac-window rb-spotlight${g.id === "prism-tape" ? " prism-featured-window" : ""}`;
             const isExternal = g.type === "external_game";
+            const isRemoteBoss = g.type === "bossfight" && /^https?:\/\//i.test(g.src || "");
             const playable = isExternal || g.type === "bossfight" || g.type === "iframe" || g.type === "terminal";
             const actionsHtml = isExternal
                 ? `<div class="arcade-actions-row"><a href="${this.esc(g.src)}" target="_blank" rel="noopener" class="tac-btn primary" data-prism-ext="1">JUGAR EN 1:1 ↗</a><button type="button" class="tac-btn" data-prism-inline="1">ABRIR AQUÍ</button></div>`
-                : `<button type="button" class="tac-btn ${playable ? "primary" : ""}" ${playable ? "" : "disabled"}>${g.type === "terminal" ? "ABRIR TERMINAL &gt;_" : (playable ? "EJECUTAR ▶" : "PRÓXIMAMENTE")}</button>`;
+                : (isRemoteBoss
+                    ? `<div class="arcade-actions-row"><button type="button" class="tac-btn primary" data-boss-launch="1">ABRIR AQUÍ ▶</button><a href="${this.esc(g.url || g.src)}" target="_blank" rel="noopener" class="tac-btn">PESTAÑA NUEVA ↗</a></div>`
+                    : `<button type="button" class="tac-btn ${playable ? "primary" : ""}" ${playable ? "" : "disabled"}>${g.type === "terminal" ? "ABRIR TERMINAL &gt;_" : (playable ? "EJECUTAR ▶" : "PRÓXIMAMENTE")}</button>`);
             card.innerHTML = `<div class="tac-window-header"><span>${this.esc(g.id.toUpperCase())}</span><span>${this.esc(g.status || "")}</span></div>${g.id === "prism-tape" ? '<div class="prism-accent-strip"></div>' : ''}<div class="arcade-card-body">${this.renderArcadeThumb(g)}<h3 class="arcade-title">${this.esc(g.title)}</h3><p class="arcade-desc">${this.esc(g.description || "")}</p><div class="post-tags-row">${(g.tags || []).map((t) => `<span class="post-tag">${this.esc(t)}</span>`).join("")}</div>${actionsHtml}</div>`;
             if (isExternal) {
                 card.querySelector("[data-prism-ext]")?.addEventListener("click", () => this.unlockAchievement("prism_tape_explorer"));
@@ -603,7 +606,8 @@ window.ReworkApp = {
                     this.launchGameStage(g);
                 });
             } else if (playable) {
-                card.querySelector("button").onclick = () => {
+                const triggerBtn = card.querySelector("[data-boss-launch]") || card.querySelector("button");
+                if (triggerBtn) triggerBtn.onclick = () => {
                     if (g.type === "terminal") this.openArgTerminal();
                     else if (g.type === "bossfight") this.openBossIntro(g);
                     else this.launchGameStage(g);
@@ -617,6 +621,16 @@ window.ReworkApp = {
         this.pendingBossGame = game;
         document.body.classList.add("easter-alert");
         this.beep(140, 0.22, "sawtooth", 0.04);
+        const extLink = document.getElementById("boss-intro-external");
+        if (extLink) {
+            const extUrl = game?.url || (/^https?:\/\//i.test(game?.src || "") ? game.src : "");
+            if (extUrl) {
+                extLink.href = extUrl;
+                extLink.style.display = "";
+            } else {
+                extLink.style.display = "none";
+            }
+        }
         const modal = document.getElementById("boss-intro-modal");
         if (modal) {
             modal.classList.add("active");
@@ -905,6 +919,7 @@ window.ReworkApp = {
             document.body.classList.remove("easter-alert");
         };
         document.getElementById("boss-intro-cancel")?.addEventListener("click", closeBossIntro);
+        document.getElementById("boss-intro-external")?.addEventListener("click", closeBossIntro);
         document.getElementById("game-stage-close")?.addEventListener("click", () => this.closeGameStage());
 
         document.getElementById("btn-achievements")?.addEventListener("click", () => this.openAchievementsModal());

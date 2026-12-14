@@ -709,17 +709,18 @@
       ]
     },
     {
-      "status": "JUGABLE",
+      "status": "EN DESARROLLO",
       "id": "saphyniel-bossfight",
       "thumb": "img/boss/core.png",
-      "title": "SAPHYNIEL // ENCOUNTER",
-      "src": "boss.html",
+      "title": "APHYN LIES",
+      "url": "https://solyndei.github.io/aphyn-lies/",
+      "src": "https://solyndei.github.io/aphyn-lies/",
       "tags": [
-        "BOSSFIGHT",
-        "NARRATIVE",
-        "PC / MÓVIL"
+        "LAMPYRIS GAMES",
+        "NUEVO PROYECTO",
+        "PROTOTIPO"
       ],
-      "description": "Pelea bullet-heaven de 3 fases con música sincronizada, Railgun y una ruta secreta.",
+      "description": "Nuevo proyecto independiente en construcción con estética monocromática.",
       "type": "bossfight"
     },
     {

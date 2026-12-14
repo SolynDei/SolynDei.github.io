@@ -1,5 +1,7 @@
 _studio/
 _backup_codex/
+Abrir_Studio.bat
+*.bat
 sttfia.py
 upttc.py
 project_snapshot*.txt
