@@ -4,7 +4,7 @@
     "uid": "SOLYNDEI",
     "pronouns": "Sol / Saphy // she / her",
     "mood": "Un support que le gusta ser DPS (peak 11:00 PM)",
-    "avatar": "img/uploads/20261122_203138_descarga_-_2026-11-20T141756.844.jpg",
+    "avatar": "img/uploads/20261215_163840_descarga_-_2026-12-13T203320.469.jpg",
     "banner": "",
     "bio": "Mi rinconcito en internet para guardar música, clips y proyectos sin algoritmos. ✨ Si pasas por aquí, prueba mi nuevo juego PRISM TAPE (de Lampyris Games, mi estudio personal) :3",
     "siteUrl": "https://solyndei.github.io/",
@@ -750,5 +750,10 @@
       "title": "PLAYGROUND // TERMINAL",
       "thumb": "img/icons/eye.png"
     }
-  ]
+  ],
+  "announcements": {
+    "aphynNotice": {},
+    "featuredAphyn": {},
+    "featuredPrism": {}
+  }
 }
