@@ -349,6 +349,8 @@ window.ReworkApp = {
 
     maybeShowAphynNotice() {
         if (this.isPreviewMode) return;
+        const noticeCfg = this.cfg?.announcements?.aphynNotice;
+        if (noticeCfg && noticeCfg.enabled === false) return;
         const notice = document.getElementById("aphyn-intro-notice");
         if (!notice) return;
         let dismissed = false;
@@ -448,11 +450,14 @@ window.ReworkApp = {
 
         const visMap = {
             discord: l.showDiscordWidget !== false, music: l.showMusicPlayer !== false,
-            socials: l.showSocials !== false, featuredPrismTape: l.showFeaturedPrismTape !== false,
+            socials: l.showSocials !== false, featuredAphynLies: l.showFeaturedAphynLies !== false,
+            featuredPrismTape: l.showFeaturedPrismTape !== false,
             latestPosts: l.showLatestPostsOnProfile !== false, steamCard: l.showSteamCard !== false,
             featuredBoss: l.showFeaturedBoss !== false, stamps: l.showStamps !== false
         };
         Object.entries(visMap).forEach(([k, v]) => { const el = document.querySelector(`[data-module="${k}"]`); if (el) el.style.display = v ? "" : "none"; });
+
+        this.applyAnnouncements(cfg.announcements || {});
 
         this.reorderChildren(document.getElementById("profile-sidebar"), l.sidebarOrder);
         this.reorderChildren(document.getElementById("view-profile"), l.profileOrder);
@@ -506,6 +511,62 @@ window.ReworkApp = {
     },
 
     // Permite mover módulos tanto dentro de su columna como entre columnas y mantenerlo 1:1
+    applyAnnouncements(ann) {
+        if (!ann) return;
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+        const n = ann.aphynNotice;
+        if (n) {
+            setTxt("aphyn-notice-badge", n.badge);
+            setTxt("aphyn-notice-media-tag", n.mediaTag);
+            setTxt("aphyn-notice-title", n.title);
+            setTxt("aphyn-notice-desc", n.description);
+            setTxt("aphyn-notice-play", n.primaryLabel);
+            setTxt("aphyn-notice-arcade", n.secondaryLabel);
+            setTxt("aphyn-notice-dismiss", n.dismissLabel);
+            const nImg = document.getElementById("aphyn-notice-img");
+            if (nImg && n.image) nImg.src = n.image;
+            const nLink = document.getElementById("aphyn-notice-play");
+            if (nLink && n.primaryUrl) nLink.href = n.primaryUrl;
+        }
+        const fa = ann.featuredAphyn;
+        if (fa) {
+            const hl = document.getElementById("fa-header-left");
+            if (hl && fa.headerLeft !== undefined) { hl.textContent = fa.headerLeft; hl.setAttribute("data-text", fa.headerLeft); }
+            setTxt("fa-header-right", fa.headerRight);
+            const faImg = document.getElementById("fa-img");
+            if (faImg && fa.image) faImg.src = fa.image;
+            setTxt("fa-hud-left", fa.hudLeft);
+            setTxt("fa-hud-right", fa.hudRight);
+            const ft = document.getElementById("fa-title");
+            if (ft && fa.title !== undefined) { ft.textContent = fa.title; ft.setAttribute("data-text", fa.title); }
+            setTxt("fa-desc", fa.description);
+            const tagsBox = document.getElementById("fa-tags");
+            if (tagsBox && Array.isArray(fa.tags)) {
+                tagsBox.innerHTML = fa.tags.map((t, i) => `<span class="post-tag${i === 0 ? " aphyn-tag-gold" : ""}">${this.esc(t)}</span>`).join("");
+            }
+            setTxt("quick-external-boss", fa.primaryLabel);
+            const faLink = document.getElementById("quick-external-boss");
+            if (faLink && fa.primaryUrl) faLink.href = fa.primaryUrl;
+            setTxt("quick-launch-boss", fa.secondaryLabel);
+            setTxt("fa-arcade-btn", fa.arcadeLabel);
+        }
+        const fp = ann.featuredPrism;
+        if (fp) {
+            const phl = document.getElementById("fp-header-left");
+            if (phl && fp.headerLeft !== undefined) {
+                phl.innerHTML = `<span class="inline-icon" data-icon="gamepad">${window.UI_ICONS?.gamepad || ""}</span> ${this.esc(fp.headerLeft)}`;
+            }
+            setTxt("fp-header-right", fp.headerRight);
+            setTxt("fp-title", fp.title);
+            setTxt("fp-desc", fp.description);
+            setTxt("btn-play-prism-profile", fp.primaryLabel);
+            const fpLink = document.getElementById("btn-play-prism-profile");
+            if (fpLink && fp.primaryUrl) fpLink.href = fp.primaryUrl;
+            setTxt("btn-preview-prism-profile", fp.secondaryLabel);
+            setTxt("fp-arcade-btn", fp.arcadeLabel);
+        }
+    },
+
     reorderChildren(parent, orderArr) {
         if (!parent || !Array.isArray(orderArr)) return;
         orderArr.forEach((modKey) => {

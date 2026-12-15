@@ -207,18 +207,18 @@
     <!-- AVISO INICIAL APHYN LIES v1.5 (ESTILO ESCÁNER YoRHa / NIEЯ) -->
     <aside id="aphyn-intro-notice" class="aphyn-notice" aria-hidden="true" role="dialog" aria-label="Actualización mayor: APHYN LIES v1.5">
         <div class="aphyn-notice-top">
-            <span class="aphyn-notice-badge">LAMPYRIS GAMES // ACTUALIZACIÓN v1.5</span>
+            <span class="aphyn-notice-badge" id="aphyn-notice-badge">LAMPYRIS GAMES // ACTUALIZACIÓN v1.5</span>
             <button type="button" class="aphyn-notice-x" id="aphyn-notice-close" aria-label="Cerrar aviso">✕</button>
         </div>
         <div class="aphyn-notice-media">
-            <img src="img/aphyn_lies_v15.jpg" alt="Saphyniel — APHYN LIES v1.5">
+            <img id="aphyn-notice-img" src="img/aphyn_lies_v15.jpg" alt="Saphyniel — APHYN LIES v1.5">
             <div class="aphyn-scanline-overlay" aria-hidden="true"></div>
             <div class="aphyn-scanner-beam" aria-hidden="true"></div>
-            <span class="aphyn-media-tag">SYS // CORONA DEL TABLERO</span>
+            <span class="aphyn-media-tag" id="aphyn-notice-media-tag">SYS // CORONA DEL TABLERO</span>
         </div>
         <div class="aphyn-notice-body">
-            <div class="aphyn-notice-title">APHYN LIES v1.5 ya está disponible</div>
-            <p>Nueva actualización mayor: 5 niveles por zona con salas especiales, Jefe del Tablero renovado en 2 fases y el nuevo Espadón <strong>Tratado Virtuoso</strong>. Juégalo gratis directo en tu navegador.</p>
+            <div class="aphyn-notice-title" id="aphyn-notice-title">APHYN LIES v1.5 ya está disponible</div>
+            <p id="aphyn-notice-desc">Nueva actualización mayor: 5 niveles por zona con salas especiales, Jefe del Tablero renovado en 2 fases y el nuevo Espadón <strong>Tratado Virtuoso</strong>. Juégalo gratis directo en tu navegador.</p>
         </div>
         <div class="aphyn-notice-actions">
             <a href="https://solyndei.github.io/aphyn-lies/" target="_blank" rel="noopener" class="aphyn-cta-btn" id="aphyn-notice-play">Jugar Aphyn Lies ↗</a>
@@ -346,27 +346,27 @@
             <div id="view-profile" class="stage-view active">
                 <section class="tac-window rb-spotlight build-item aphyn-featured-window" data-module="featuredAphynLies">
                     <div class="tac-window-header">
-                        <span class="rb-decrypt" data-text="APHYN LIES v1.5 // CORONA DEL TABLERO">APHYN LIES v1.5 // CORONA DEL TABLERO</span>
-                        <span class="aphyn-status-pill">ACTUALIZACIÓN MAYOR</span>
+                        <span id="fa-header-left" class="rb-decrypt" data-text="APHYN LIES v1.5 // CORONA DEL TABLERO">APHYN LIES v1.5 // CORONA DEL TABLERO</span>
+                        <span id="fa-header-right" class="aphyn-status-pill">ACTUALIZACIÓN MAYOR</span>
                     </div>
                     <div class="aphyn-accent-strip"></div>
                     <div class="aphyn-featured-hero">
                         <div class="aphyn-banner-frame rb-tilt">
-                            <img src="img/aphyn_lies_v15.jpg" alt="APHYN LIES v1.5 — Corona del Tablero">
+                            <img id="fa-img" src="img/aphyn_lies_v15.jpg" alt="APHYN LIES v1.5 — Corona del Tablero">
                             <div class="aphyn-scanline-overlay" aria-hidden="true"></div>
                             <div class="aphyn-scanner-beam" aria-hidden="true"></div>
                             <div class="aphyn-sparks" aria-hidden="true">
                                 <span></span><span></span><span></span><span></span><span></span>
                             </div>
                             <div class="aphyn-banner-hud" aria-hidden="true">
-                                <span>UNIT // SAPHYNIEL</span>
-                                <span>BUILD v1.5 // LIVE</span>
+                                <span id="fa-hud-left">UNIT // SAPHYNIEL</span>
+                                <span id="fa-hud-right">BUILD v1.5 // LIVE</span>
                             </div>
                         </div>
                         <div class="featured-game-info aphyn-featured-info">
-                            <h2 class="rb-decrypt" data-text="APHYN LIES — CORONA DEL TABLERO">APHYN LIES — CORONA DEL TABLERO</h2>
-                            <p>Gran actualización de mi roguelike &amp; visual novel: explora <strong>5 niveles por zona</strong> con nuevas habitaciones (Tienda de UNIDAD-M3R, Rincón de Saphyniel, Invernadero Subterráneo y Monolitos), enfrenta al <strong>Jefe del Tablero renovado en 2 fases</strong> y domina el nuevo Espadón <strong>Tratado Virtuoso</strong>.</p>
-                            <div class="post-tags-row" style="margin-bottom:12px;">
+                            <h2 id="fa-title" class="rb-decrypt" data-text="APHYN LIES — CORONA DEL TABLERO">APHYN LIES — CORONA DEL TABLERO</h2>
+                            <p id="fa-desc">Gran actualización de mi roguelike &amp; visual novel: explora <strong>5 niveles por zona</strong> con nuevas habitaciones (Tienda de UNIDAD-M3R, Rincón de Saphyniel, Invernadero Subterráneo y Monolitos), enfrenta al <strong>Jefe del Tablero renovado en 2 fases</strong> y domina el nuevo Espadón <strong>Tratado Virtuoso</strong>.</p>
+                            <div id="fa-tags" class="post-tags-row" style="margin-bottom:12px;">
                                 <span class="post-tag aphyn-tag-gold">v1.5 Corona del Tablero</span>
                                 <span class="post-tag">5 Niveles / Zona</span>
                                 <span class="post-tag">Jefe 2 Fases</span>
@@ -376,7 +376,7 @@
                             <div class="featured-game-actions">
                                 <a href="https://solyndei.github.io/aphyn-lies/" target="_blank" rel="noopener" class="tac-btn primary rb-magnet aphyn-play-btn" id="quick-external-boss">Jugar Aphyn Lies ↗</a>
                                 <button type="button" class="tac-btn" id="quick-launch-boss">Abrir aquí ▶</button>
-                                <button type="button" class="tac-btn" data-jump-view="view-arcade">Ir a Arcade</button>
+                                <button type="button" class="tac-btn" id="fa-arcade-btn" data-jump-view="view-arcade">Ir a Arcade</button>
                             </div>
                         </div>
                     </div>
@@ -411,8 +411,8 @@
 
                 <section class="tac-window rb-spotlight build-item prism-featured-window" data-module="featuredPrismTape">
                     <div class="tac-window-header">
-                        <span class="header-with-icon"><span class="inline-icon" data-icon="gamepad"></span> PRUEBA MI JUEGO // LAMPYRIS GAMES</span>
-                        <span>PRISM TAPE</span>
+                        <span id="fp-header-left" class="header-with-icon"><span class="inline-icon" data-icon="gamepad"></span> PRUEBA MI JUEGO // LAMPYRIS GAMES</span>
+                        <span id="fp-header-right">PRISM TAPE</span>
                     </div>
                     <div class="prism-accent-strip"></div>
                     <div class="featured-game-inner">
@@ -435,12 +435,12 @@
                             </svg>
                         </div>
                         <div class="featured-game-info">
-                            <h2>PRISM TAPE</h2>
-                            <p>Prueba mi juego de cintas VHS y jefes 3D en la vibra de Balatro: arma tu deck con 6 cintas y descubre 49 cartas con fusiones híbridas gratis en tu navegador.</p>
+                            <h2 id="fp-title">PRISM TAPE</h2>
+                            <p id="fp-desc">Prueba mi juego de cintas VHS y jefes 3D en la vibra de Balatro: arma tu deck con 6 cintas y descubre 49 cartas con fusiones híbridas gratis en tu navegador.</p>
                             <div class="featured-game-actions">
                                 <a href="https://solyndei.github.io/prism-tape/" target="_blank" rel="noopener" class="tac-btn primary rb-magnet" id="btn-play-prism-profile">Probar Prism Tape ↗</a>
                                 <button type="button" class="tac-btn" id="btn-preview-prism-profile">Abrir aquí</button>
-                                <button type="button" class="tac-btn" data-jump-view="view-arcade">Ir a Arcade</button>
+                                <button type="button" class="tac-btn" id="fp-arcade-btn" data-jump-view="view-arcade">Ir a Arcade</button>
                             </div>
                         </div>
                     </div>
