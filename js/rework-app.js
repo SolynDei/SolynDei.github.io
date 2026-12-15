@@ -335,7 +335,7 @@ window.ReworkApp = {
         if (instant || this.isLite) {
             document.body.classList.remove("constructing");
             items.forEach((el) => el.classList.add("built"));
-            setTimeout(() => this.maybeShowPrismNotice(), 360);
+            setTimeout(() => this.maybeShowAphynNotice(), 360);
             return;
         }
         document.body.classList.add("constructing");
@@ -343,31 +343,30 @@ window.ReworkApp = {
         setTimeout(() => {
             document.body.classList.remove("constructing");
             window.ReactBitsFX.runDecryptAll(document.getElementById("view-profile"));
-            this.maybeShowPrismNotice();
+            this.maybeShowAphynNotice();
         }, 120 + items.length * 80);
     },
 
-    maybeShowPrismNotice() {
+    maybeShowAphynNotice() {
         if (this.isPreviewMode) return;
-        const notice = document.getElementById("prism-intro-notice");
+        const notice = document.getElementById("aphyn-intro-notice");
         if (!notice) return;
-        const COOLDOWN_MS = 24 * 60 * 60 * 1000;
-        let dismissedAt = 0;
-        try { dismissedAt = Number(localStorage.getItem("solyn_prism_notice_dismissed_at") || 0); } catch {}
-        if (dismissedAt > 0 && (Date.now() - dismissedAt) < COOLDOWN_MS) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem("solyn_aphyn_v15_dismissed") === "1"; } catch {}
+        if (dismissed) return;
         notice.classList.add("active");
         notice.setAttribute("aria-hidden", "false");
     },
 
-    hidePrismNotice(dismissForToday = false) {
-        const notice = document.getElementById("prism-intro-notice");
+    hideAphynNotice(dismissForever = false) {
+        const notice = document.getElementById("aphyn-intro-notice");
         if (notice) {
             notice.classList.remove("active");
             notice.setAttribute("aria-hidden", "true");
         }
-        if (dismissForToday) {
-            try { localStorage.setItem("solyn_prism_notice_dismissed_at", String(Date.now())); } catch {}
-            this.toast("AVISO DE PRISM TAPE OCULTADO POR HOY");
+        if (dismissForever) {
+            try { localStorage.setItem("solyn_aphyn_v15_dismissed", "1"); } catch {}
+            this.toast("ANUNCIO DE APHYN LIES v1.5 OCULTADO");
         }
     },
 
@@ -927,15 +926,16 @@ window.ReworkApp = {
         const achModal = document.getElementById("achievements-modal");
         achModal?.addEventListener("click", (e) => { if (e.target === achModal) this.closeAchievementsModal(); });
 
-        document.getElementById("prism-notice-close")?.addEventListener("click", () => this.hidePrismNotice(false));
-        document.getElementById("prism-notice-dismiss")?.addEventListener("click", () => this.hidePrismNotice(true));
-        document.getElementById("prism-notice-play")?.addEventListener("click", () => {
-            this.unlockAchievement("prism_tape_explorer");
-            this.hidePrismNotice(false);
+        document.getElementById("aphyn-notice-close")?.addEventListener("click", () => this.hideAphynNotice(false));
+        document.getElementById("aphyn-notice-dismiss")?.addEventListener("click", () => this.hideAphynNotice(true));
+        document.getElementById("aphyn-notice-play")?.addEventListener("click", () => {
+            this.hideAphynNotice(false);
         });
-        document.getElementById("prism-notice-arcade")?.addEventListener("click", () => {
-            this.hidePrismNotice(false);
-            this.switchView("view-arcade");
+        document.getElementById("aphyn-notice-arcade")?.addEventListener("click", () => {
+            this.hideAphynNotice(false);
+            const boss = (this.cfg?.arcade || []).find((g) => g.type === "bossfight");
+            if (boss) this.openBossIntro(boss);
+            else this.switchView("view-arcade");
         });
         document.getElementById("btn-play-prism-profile")?.addEventListener("click", () => this.unlockAchievement("prism_tape_explorer"));
         document.getElementById("btn-preview-prism-profile")?.addEventListener("click", () => {
@@ -979,7 +979,7 @@ window.ReworkApp = {
                 closeBossIntro();
                 this.closeAchievementsModal();
                 this.closeSteamProfileModal?.();
-                this.hidePrismNotice(false);
+                this.hideAphynNotice(false);
             }
         });
     },

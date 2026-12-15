@@ -709,18 +709,19 @@
       ]
     },
     {
-      "status": "EN DESARROLLO",
+      "status": "v1.5 // CORONA DEL TABLERO",
       "id": "saphyniel-bossfight",
-      "thumb": "img/boss/core.png",
-      "title": "APHYN LIES",
+      "thumb": "img/aphyn_lies_v15.jpg",
+      "title": "APHYN LIES v1.5",
       "url": "https://solyndei.github.io/aphyn-lies/",
       "src": "https://solyndei.github.io/aphyn-lies/",
       "tags": [
         "LAMPYRIS GAMES",
-        "NUEVO PROYECTO",
-        "PROTOTIPO"
+        "v1.5 ACTUALIZACIÓN",
+        "5 NIVELES / ZONA",
+        "TRATADO VIRTUOSO"
       ],
-      "description": "Nuevo proyecto independiente en construcción con estética monocromática.",
+      "description": "Actualización v1.5 — Corona del Tablero: 5 niveles por zona con nuevas salas especiales, Jefe del Tablero renovado en 2 fases y el nuevo Espadón Tratado Virtuoso.",
       "type": "bossfight"
     },
     {

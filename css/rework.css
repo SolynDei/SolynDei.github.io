@@ -1112,6 +1112,279 @@ body::-webkit-scrollbar,
 .nb-ep-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 1.5px; } .nb-ep-sub { font-size: 0.64rem; color: var(--ink-dim); max-width: 260px; line-height: 1.4; }
 @media (max-width: 560px) { .nb-vp-vol, .nb-vp-status { display: none; } .nb-vp-row { gap: 5px; padding: 6px 7px; } .nb-vp-btn { height: 26px; padding: 0 7px; min-width: 30px; font-size: 0.6rem; } .nb-vp-time { font-size: 0.58rem; } }
 
+/* === APHYN LIES v1.5 — CORONA DEL TABLERO FEATURED & NOTICE FX === */
+.aphyn-featured-window {
+    position: relative;
+    border-color: rgba(229, 193, 88, 0.72) !important;
+    box-shadow: 4px 4px 0 rgba(229, 193, 88, 0.25), 0 12px 30px rgba(0, 0, 0, 0.55) !important;
+    overflow: hidden;
+}
+.aphyn-status-pill {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    padding: 2px 7px;
+    background: linear-gradient(90deg, #e5c158, #f4f2ea);
+    color: #090a10;
+}
+.aphyn-accent-strip {
+    height: 4px;
+    background: linear-gradient(90deg, #0b0c12 0%, #e5c158 32%, #ffffff 50%, #ff3b4e 72%, #0b0c12 100%);
+    background-size: 220% 100%;
+    animation: aphynStripFlow 4.2s linear infinite;
+    border-bottom: 1.5px solid var(--border);
+}
+@keyframes aphynStripFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 220% 50%; }
+}
+.aphyn-featured-hero {
+    display: grid;
+    grid-template-columns: minmax(220px, 310px) 1fr;
+    gap: 16px;
+    padding: 16px;
+    align-items: center;
+    background: radial-gradient(circle at 18% 50%, rgba(229, 193, 88, 0.08), transparent 62%);
+}
+.aphyn-banner-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 2px solid #dcd6c2;
+    box-shadow: 4px 4px 0 rgba(229, 193, 88, 0.38);
+    background: #08090c;
+}
+.aphyn-banner-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+}
+.aphyn-featured-window:hover .aphyn-banner-frame img {
+    transform: scale(1.045);
+    filter: contrast(1.06) brightness(1.06);
+}
+.aphyn-scanline-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(8, 9, 12, 0) 0px,
+        rgba(8, 9, 12, 0) 2px,
+        rgba(8, 9, 12, 0.24) 3px,
+        rgba(8, 9, 12, 0.24) 4px
+    );
+    opacity: 0.55;
+}
+.aphyn-scanner-beam {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    height: 28%;
+    top: -35%;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(229, 193, 88, 0) 0%,
+        rgba(244, 242, 234, 0.22) 52%,
+        rgba(229, 193, 88, 0.55) 95%,
+        rgba(255, 255, 255, 0.9) 100%
+    );
+    animation: aphynScannerSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes aphynScannerSweep {
+    0% { top: -35%; opacity: 0; }
+    14% { opacity: 0.85; }
+    82% { opacity: 0.7; }
+    100% { top: 112%; opacity: 0; }
+}
+.aphyn-sparks span {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #ffe596;
+    box-shadow: 0 0 8px rgba(255, 229, 150, 0.9);
+    pointer-events: none;
+    animation: aphynSparkFloat 3.4s ease-in-out infinite;
+}
+.aphyn-sparks span:nth-child(1) { left: 16%; bottom: 18%; animation-delay: 0s; }
+.aphyn-sparks span:nth-child(2) { left: 38%; bottom: 26%; animation-delay: 0.7s; background: #ffffff; }
+.aphyn-sparks span:nth-child(3) { left: 68%; bottom: 22%; animation-delay: 1.4s; }
+.aphyn-sparks span:nth-child(4) { left: 82%; bottom: 34%; animation-delay: 2.1s; background: #ff5b6e; }
+.aphyn-sparks span:nth-child(5) { left: 54%; bottom: 14%; animation-delay: 2.7s; }
+@keyframes aphynSparkFloat {
+    0%, 100% { transform: translateY(0) scale(0.7); opacity: 0.15; }
+    50% { transform: translateY(-22px) scale(1.25); opacity: 0.95; }
+}
+.aphyn-banner-hud {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #f4f2ea;
+    text-shadow: 0 1px 4px #000;
+    pointer-events: none;
+}
+.aphyn-banner-hud span {
+    background: rgba(8, 9, 12, 0.78);
+    border: 1px solid rgba(229, 193, 88, 0.55);
+    padding: 2px 5px;
+}
+.aphyn-tag-gold {
+    border-color: #e5c158 !important;
+    color: #ffe596 !important;
+    background: rgba(229, 193, 88, 0.12) !important;
+}
+.aphyn-play-btn {
+    background: linear-gradient(90deg, #f4f2ea, #ffe596) !important;
+    color: #08090c !important;
+    border-color: #ffffff !important;
+    box-shadow: 3px 3px 0 #e5c158 !important;
+}
+.aphyn-play-btn:hover {
+    filter: brightness(1.06);
+}
+
+.aphyn-notice {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 6400;
+    width: min(92vw, 430px);
+    background: #090a0f;
+    color: #f4f2ea;
+    border: 2px solid #e5c158;
+    box-shadow: 5px 5px 0 rgba(229, 193, 88, 0.42), 0 18px 42px rgba(0, 0, 0, 0.9);
+    font-family: var(--font-sans);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+.aphyn-notice.active {
+    display: flex;
+    animation: panelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.aphyn-notice-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    background: linear-gradient(90deg, rgba(229, 193, 88, 0.2), rgba(255, 59, 78, 0.14));
+    border-bottom: 1px solid rgba(229, 193, 88, 0.4);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+.aphyn-notice-badge {
+    color: #ffe596;
+}
+.aphyn-notice-x {
+    background: transparent;
+    border: 1px solid rgba(244, 242, 234, 0.35);
+    color: #f4f2ea;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+.aphyn-notice-x:hover { background: #f4f2ea; color: #090a0f; }
+.aphyn-notice-media {
+    position: relative;
+    width: 100%;
+    height: 158px;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(229, 193, 88, 0.35);
+    background: #050609;
+}
+.aphyn-notice-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    display: block;
+}
+.aphyn-media-tag {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    padding: 2px 6px;
+    background: rgba(8, 9, 12, 0.84);
+    border: 1px solid #e5c158;
+    color: #ffe596;
+}
+.aphyn-notice-body {
+    padding: 11px 14px 10px;
+}
+.aphyn-notice-title {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #ffffff;
+}
+.aphyn-notice-body p {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #d4d1c7;
+}
+.aphyn-notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 0 14px 12px;
+}
+.aphyn-cta-btn {
+    background: linear-gradient(90deg, #f4f2ea, #ffe596);
+    color: #08090c;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 7px 12px;
+    border: 1px solid #ffffff;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+}
+.aphyn-cta-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.aphyn-notice-actions .tac-btn-xs {
+    background: #141520;
+    color: #f4f2ea;
+    border-color: rgba(244, 242, 234, 0.28);
+}
+.aphyn-notice-actions .tac-btn-xs:hover { background: #f4f2ea; color: #090a0f; }
+.aphyn-dismiss-perm { margin-left: auto; opacity: 0.85; }
+
+@media (max-width: 720px) {
+    .aphyn-featured-hero {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 959px) {
+    .aphyn-notice {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 /* === PRISM TAPE LAUNCH & ACHIEVEMENTS MODAL (2026-12) === */
 .prism-accent-strip {
     height: 4px;
