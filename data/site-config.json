@@ -4,8 +4,8 @@
     "uid": "SOLYNDEI",
     "pronouns": "Sol / Saphy // she / her",
     "mood": "Un support que le gusta ser DPS (peak 11:00 PM)",
-    "avatar": "img/uploads/20261215_143239_descarga_-_2026-12-13T203320.469_1x1.png",
-    "banner": "img/uploads/20261215_143029_wallpaper_portada.jpeg",
+    "avatar": "img/uploads/20261122_203138_descarga_-_2026-11-20T141756.844.jpg",
+    "banner": "",
     "bio": "Mi rinconcito en internet para guardar música, clips y proyectos sin algoritmos. ✨ Si pasas por aquí, prueba mi nuevo juego PRISM TAPE (de Lampyris Games, mi estudio personal) :3",
     "siteUrl": "https://solyndei.github.io/",
     "discordId": "409107659153735680",
@@ -58,7 +58,6 @@
     "showSocials": true,
     "showLatestPostsOnProfile": true,
     "showFeaturedBoss": true,
-    "showFeaturedAphynLies": true,
     "showFeaturedPrismTape": true,
     "showStamps": true,
     "sidebarOrder": [
@@ -69,58 +68,13 @@
       "featuredBoss"
     ],
     "profileOrder": [
-      "featuredAphynLies",
+      "featuredPrismTape",
       "blurbs",
       "steamCard",
-      "featuredPrismTape",
       "music",
       "stamps"
     ],
     "showSteamCard": true
-  },
-  "announcements": {
-    "aphynNotice": {
-      "enabled": true,
-      "badge": "LAMPYRIS GAMES // ACTUALIZACIÓN v1.5",
-      "mediaTag": "APHYN LIES // v1.5",
-      "image": "img/aphyn_lies_v15.jpg",
-      "title": "APHYN LIES se ha actualizado",
-      "description": "Despierta en un refugio silencioso, ábrete paso por salas cambiantes y descubre qué se esconde más allá de la oscuridad. Ahora con más zonas por explorar, combates renovados y nuevas armas.",
-      "primaryLabel": "Jugar Aphyn Lies ↗",
-      "primaryUrl": "https://solyndei.github.io/aphyn-lies/",
-      "secondaryLabel": "Abrir aquí ▶",
-      "dismissLabel": "No volver a mostrar"
-    },
-    "featuredAphyn": {
-      "headerLeft": "APHYN LIES // ACTUALIZACIÓN v1.5",
-      "headerRight": "NUEVA VERSIÓN",
-      "image": "img/aphyn_lies_v15.jpg",
-      "hudLeft": "UNIT // SAPHYNIEL",
-      "hudRight": "BUILD v1.5 // LIVE",
-      "title": "APHYN LIES",
-      "description": "Juego independiente de acción y novela visual donde despiertas sin respuestas en un refugio olvidado. Explora salas llenas de peligro, mejora tu equipo tras cada intento y habla con quien te observa desde el otro lado. Gratis en tu navegador.",
-      "tags": [
-        "Acción & Novela Visual",
-        "Roguelike",
-        "Historia Interactiva",
-        "v1.5",
-        "Gratis en navegador"
-      ],
-      "primaryLabel": "Jugar Aphyn Lies ↗",
-      "primaryUrl": "https://solyndei.github.io/aphyn-lies/",
-      "secondaryLabel": "Abrir aquí ▶",
-      "arcadeLabel": "Ir a Arcade"
-    },
-    "featuredPrism": {
-      "headerLeft": "PRUEBA MI JUEGO // LAMPYRIS GAMES",
-      "headerRight": "PRISM TAPE",
-      "title": "PRISM TAPE",
-      "description": "Prueba mi juego de cintas VHS y jefes 3D en la vibra de Balatro: arma tu deck con 6 cintas y descubre 49 cartas con fusiones híbridas gratis en tu navegador.",
-      "primaryLabel": "Probar Prism Tape ↗",
-      "primaryUrl": "https://solyndei.github.io/prism-tape/",
-      "secondaryLabel": "Abrir aquí",
-      "arcadeLabel": "Ir a Arcade"
-    }
   },
   "socials": [
     {
@@ -755,18 +709,19 @@
       ]
     },
     {
-      "status": "v1.5 // JUGABLE",
+      "status": "v1.5 // CORONA DEL TABLERO",
       "id": "saphyniel-bossfight",
       "thumb": "img/aphyn_lies_v15.jpg",
-      "title": "APHYN LIES",
+      "title": "APHYN LIES v1.5",
       "url": "https://solyndei.github.io/aphyn-lies/",
       "src": "https://solyndei.github.io/aphyn-lies/",
       "tags": [
         "LAMPYRIS GAMES",
-        "ACCIÓN",
-        "NOVELA VISUAL"
+        "v1.5 ACTUALIZACIÓN",
+        "5 NIVELES / ZONA",
+        "TRATADO VIRTUOSO"
       ],
-      "description": "Juego de acción y novela visual en un refugio silencioso. Explora, sobrevive a cada intento y descubre la historia detrás de quien te observa.",
+      "description": "Actualización v1.5 — Corona del Tablero: 5 niveles por zona con nuevas salas especiales, Jefe del Tablero renovado en 2 fases y el nuevo Espadón Tratado Virtuoso.",
       "type": "bossfight"
     },
     {
